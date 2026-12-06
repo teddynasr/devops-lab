@@ -1,0 +1,22 @@
+{{- range $name, $service := .Values.services }}
+{{- if and $service.port (dig "service" "enabled" true $service) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $name }}
+    {{- include "online-boutique.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: app
+      port: {{ $service.port }}
+      targetPort: app
+      protocol: TCP
+  type: ClusterIP
+---
+{{- end }}
+{{- end }}

@@ -1,0 +1,106 @@
+{{- range $name, $service := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $name }}
+    {{- include "online-boutique.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ dig "replicas" $.Values.defaults.replicas $service }}
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+        {{- include "online-boutique.labels" $ | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ printf "%s/%s:%s" (default $.Values.image.registry $service.imageRegistry) $service.image (default $.Values.image.tag $service.imageTag) | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+
+          {{- if $service.port }}
+          ports:
+            - name: app
+              containerPort: {{ $service.port }}
+              protocol: TCP
+          {{- end }}
+
+          {{- $env := mergeOverwrite (deepCopy ($.Values.defaults.env | default dict)) ($service.env | default dict) }}
+          {{- with $env }}
+          env:
+            {{- range $key, $value := . }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $service.port (dig "probes" "enabled" $.Values.defaults.probes.enabled $service) }}
+          {{- $probeType := default $.Values.defaults.probes.probeType $service.probeType }}
+
+          startupProbe:
+            {{- if eq $probeType "http" }}
+            httpGet:
+              path: /_healthz
+              port: app
+              httpHeaders:
+                - name: Cookie
+                  value: "shop_session-id=x-startup-probe"
+            {{- else }}
+            tcpSocket:
+              port: app
+            {{- end }}
+            {{- toYaml $.Values.defaults.probes.startup | nindent 12 }}
+
+          readinessProbe:
+            {{- if eq $probeType "http" }}
+            httpGet:
+              path: /_healthz
+              port: app
+              httpHeaders:
+                - name: Cookie
+                  value: "shop_session-id=x-readiness-probe"
+            {{- else }}
+            tcpSocket:
+              port: app
+            {{- end }}
+            {{- toYaml $.Values.defaults.probes.readiness | nindent 12 }}
+
+          livenessProbe:
+            {{- if eq $probeType "http" }}
+            httpGet:
+              path: /_healthz
+              port: app
+              httpHeaders:
+                - name: Cookie
+                  value: "shop_session-id=x-liveness-probe"
+            {{- else }}
+            tcpSocket:
+              port: app
+            {{- end }}
+            {{- toYaml $.Values.defaults.probes.liveness | nindent 12 }}
+          {{- end }}
+
+          {{- with (default $.Values.defaults.resources $service.resources) }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+
+          {{- if (dig "persistence" "enabled" false $service) }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ $service.persistence.mountPath }}
+          {{- end }}
+
+      {{- if (dig "persistence" "enabled" false $service) }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $service.persistence.claimName }}
+      {{- end }}
+---
+{{- end }}

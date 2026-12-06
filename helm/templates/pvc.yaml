@@ -1,0 +1,20 @@
+{{- range $name, $service := .Values.services }}
+{{- if (dig "persistence" "enabled" false $service) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $service.persistence.claimName }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $name }}
+    {{- include "online-boutique.labels" $ | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ $service.persistence.storageClass }}
+  resources:
+    requests:
+      storage: {{ $service.persistence.size }}
+---
+{{- end }}
+{{- end }}

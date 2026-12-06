@@ -1,0 +1,142 @@
+image:
+  registry: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo
+  tag: v0.10.7
+  pullPolicy: IfNotPresent
+
+defaults:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  replicas: 1
+
+  env:
+    DISABLE_PROFILER: "1"
+
+  probes:
+    enabled: true
+    probeType: tcp
+    startup:
+      periodSeconds: 5
+      timeoutSeconds: 3
+      failureThreshold: 30
+    readiness:
+      periodSeconds: 5
+      timeoutSeconds: 3
+      failureThreshold: 3
+    liveness:
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
+
+services:
+  frontend:
+    image: frontend
+    port: 8080
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: 1000m
+        memory: 512Mi
+    probeType: http
+    env:
+      PORT: "8080"
+      SHOPPING_ASSISTANT_SERVICE_ADDR: "shoppingassistantservice:80"
+      PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+      CURRENCY_SERVICE_ADDR: "currencyservice:7000"
+      CART_SERVICE_ADDR: "cartservice:7070"
+      RECOMMENDATION_SERVICE_ADDR: "recommendationservice:8080"
+      SHIPPING_SERVICE_ADDR: "shippingservice:50051"
+      CHECKOUT_SERVICE_ADDR: "checkoutservice:5050"
+      AD_SERVICE_ADDR: "adservice:9555"
+      ENABLE_PROFILER: "0"
+
+  cartservice:
+    image: cartservice
+    port: 7070
+    env:
+      REDIS_ADDR: "redis-cart:6379"
+
+  productcatalogservice:
+    image: productcatalogservice
+    port: 3550
+    env:
+      PORT: "3550"
+
+  currencyservice:
+    image: currencyservice
+    port: 7000
+    env:
+      PORT: "7000"
+
+  paymentservice:
+    image: paymentservice
+    port: 50051
+    env:
+      PORT: "50051"
+
+  shippingservice:
+    image: shippingservice
+    port: 50051
+    env:
+      PORT: "50051"
+
+  emailservice:
+    image: emailservice
+    port: 8080
+    env:
+      PORT: "8080"
+
+  adservice:
+    image: adservice
+    port: 9555
+    env:
+      PORT: "9555"
+
+  recommendationservice:
+    image: recommendationservice
+    port: 8080
+    env:
+      PORT: "8080"
+      PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+
+  checkoutservice:
+    image: checkoutservice
+    port: 5050
+    env:
+      PORT: "5050"
+      PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+      SHIPPING_SERVICE_ADDR: "shippingservice:50051"
+      PAYMENT_SERVICE_ADDR: "paymentservice:50051"
+      EMAIL_SERVICE_ADDR: "emailservice:8080"
+      CURRENCY_SERVICE_ADDR: "currencyservice:7000"
+      CART_SERVICE_ADDR: "cartservice:7070"
+
+  loadgenerator:
+    image: loadgenerator
+    service:
+      enabled: false
+    probes:
+      enabled: false
+    env:
+      FRONTEND_ADDR: "frontend:8080"
+      USERS: "10"
+      RATE: "1"
+
+  redis-cart:
+    image: redis
+    imageRegistry: docker.io/library
+    imageTag: alpine
+    port: 6379
+    persistence:
+      enabled: true
+      storageClass: local-path
+      size: 1Gi
+      mountPath: /data
+      claimName: redis-data
