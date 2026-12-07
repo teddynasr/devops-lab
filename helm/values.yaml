@@ -140,3 +140,15 @@ services:
       size: 1Gi
       mountPath: /data
       claimName: redis-data
+
+postgres:
+  enabled: true
+  createSecret: true
+  image: postgres:17
+  replicas: 1
+  storageClass: local-path
+  storageSize: 1Gi
+  port: 5432
+  targetPort: postgres
+  service:
+    headless: true

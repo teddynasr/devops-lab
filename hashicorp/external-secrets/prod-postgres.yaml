@@ -1,0 +1,41 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: postgres-secret
+  namespace: prod
+spec:
+  refreshInterval: 1h
+
+  secretStoreRef:
+    name: vault-prod
+    kind: SecretStore
+
+  target:
+    name: postgres-secret
+    creationPolicy: Owner
+
+  data:
+    - secretKey: username
+      remoteRef:
+        key: prod/postgres
+        property: username
+
+    - secretKey: password
+      remoteRef:
+        key: prod/postgres
+        property: password
+
+    - secretKey: database
+      remoteRef:
+        key: prod/postgres
+        property: database
+
+    - secretKey: host
+      remoteRef:
+        key: prod/postgres
+        property: host
+
+    - secretKey: port
+      remoteRef:
+        key: prod/postgres
+        property: port

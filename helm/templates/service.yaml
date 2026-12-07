@@ -1,4 +1,9 @@
-{{- range $name, $service := .Values.services }}
+{{- $services := deepCopy .Values.services }}
+{{- if .Values.postgres.enabled }}
+{{- $_ := set $services "postgres" .Values.postgres }}
+{{- end }}
+
+{{- range $name, $service := $services }}
 {{- if and $service.port (dig "service" "enabled" true $service) }}
 apiVersion: v1
 kind: Service
@@ -9,14 +14,18 @@ metadata:
     app: {{ $name }}
     {{- include "online-boutique.labels" $ | nindent 4 }}
 spec:
+  {{- if dig "service" "headless" false $service }}
+  clusterIP: None
+  {{- else }}
+  type: ClusterIP
+  {{- end }}
   selector:
     app: {{ $name }}
   ports:
-    - name: app
+    - name: {{ default "app" $service.targetPort }}
       port: {{ $service.port }}
-      targetPort: app
+      targetPort: {{ default "app" $service.targetPort }}
       protocol: TCP
-  type: ClusterIP
 ---
 {{- end }}
 {{- end }}

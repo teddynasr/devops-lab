@@ -45,13 +45,15 @@ flowchart TB
 
 | Technology | Purpose |
 |---|---|
-| Docker Compose | Local containers and networking|
-| Kubernetes (K3d/K3s) | Container orchestration | 
-| Helm | Kubernetes deployments | 
-| HashiCorp Vault | Secrets management | 
-| Terraform + Terragrunt | Infrastructure as Code | 
-| Rancher | Kubernetes management | 
-| GitHub Actions + self-hosted runner | CI/CD automation | 
+| Docker Compose | Local containers and networking |
+| Kubernetes (K3d/K3s) | Container orchestration |
+| Helm | Kubernetes deployments |
+| HashiCorp Vault | Centralized secrets management |
+| External Secrets Operator | Synchronizing external secrets into Kubernetes |
+| Kubernetes ServiceAccounts | Workload identities and authentication |
+| Terraform + Terragrunt | Infrastructure as Code |
+| Headlamp | Kubernetes management |
+| GitHub Actions + self-hosted runner | CI/CD automation |
 
 ## Target Deployment Flow
 
@@ -67,7 +69,9 @@ flowchart LR
 
 **Principle:** Build once, promote the same immutable image through each environment.
 
-## Run locally
+## Run Locally
+
+Start the application:
 
 ```bash
 docker compose up -d
@@ -75,7 +79,14 @@ docker compose up -d
 
 Open [http://localhost:8080](http://localhost:8080).
 
+Check running containers:
+
 ```bash
 docker compose ps
+```
+
+Stop the application:
+
+```bash
 docker compose down
 ```

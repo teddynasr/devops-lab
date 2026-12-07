@@ -31,3 +31,6 @@ services:
 
   loadgenerator:
     replicas: 0
+
+postgres:
+  createSecret: false
