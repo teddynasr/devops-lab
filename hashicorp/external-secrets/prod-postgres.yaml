@@ -13,6 +13,7 @@ spec:
   target:
     name: postgres-secret
     creationPolicy: Owner
+    deletionPolicy: Retain
 
   data:
     - secretKey: username

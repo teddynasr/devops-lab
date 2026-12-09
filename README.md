@@ -48,9 +48,7 @@ flowchart TB
 | Docker Compose | Local containers and networking |
 | Kubernetes (K3d/K3s) | Container orchestration |
 | Helm | Kubernetes deployments |
-| HashiCorp Vault | Centralized secrets management |
-| External Secrets Operator | Synchronizing external secrets into Kubernetes |
-| Kubernetes ServiceAccounts | Workload identities and authentication |
+| **Secrets Management & Workload Identity** (HashiCorp Vault, External Secrets Operator, Kubernetes ServiceAccounts) | Centralized secrets management, secret synchronization, and workload authentication |
 | Terraform + Terragrunt | Infrastructure as Code |
 | Headlamp | Kubernetes management |
 | GitHub Actions + self-hosted runner | CI/CD automation |
