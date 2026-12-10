@@ -19,8 +19,7 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Lint Helm chart
-        run: |
-          helm lint ./helm
+        run: helm lint ./helm
 
       - name: Validate DEV
         run: |
