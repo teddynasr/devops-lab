@@ -1,3 +1,4 @@
+
 name: Online Boutique CI/CD
 
 on:
@@ -37,4 +38,71 @@ jobs:
         run: |
           helm template online-boutique ./helm \
             --namespace prod \
+            -f ./helm/environments/prod/values.yaml
+
+  deploy-dev:
+    name: Deploy to DEV
+    runs-on: devops-lab-runners
+    needs: validate
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Deploy DEV
+        run: |
+          helm upgrade --install online-boutique ./helm \
+            --namespace dev \
+            --create-namespace \
+            --wait \
+            --atomic \
+            --timeout 5m \
+            -f ./helm/environments/dev/values.yaml
+
+  deploy-staging:
+    name: Deploy to STAGING
+    runs-on: devops-lab-runners
+    needs: deploy-dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Deploy STAGING
+        run: |
+          helm upgrade --install online-boutique ./helm \
+            --namespace staging \
+            --create-namespace \
+            --wait \
+            --atomic \
+            --timeout 5m \
+            -f ./helm/environments/staging/values.yaml
+
+  deploy-prod:
+    name: Deploy to PROD
+    runs-on: devops-lab-runners
+    needs: deploy-staging
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Deploy PROD
+        run: |
+          helm upgrade --install online-boutique ./helm \
+            --namespace prod \
+            --create-namespace \
+            --wait \
+            --atomic \
+            --timeout 5m \
             -f ./helm/environments/prod/values.yaml
