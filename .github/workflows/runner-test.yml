@@ -1,0 +1,15 @@
+name: Self-hosted Runner Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  runner-test:
+    runs-on: devops-lab-runners
+
+    steps:
+      - name: Identify runner
+        run: |
+          echo "Hello from my local Kubernetes runner!"
+          echo "Runner name: $RUNNER_NAME"
+          echo "Operating system: $RUNNER_OS"

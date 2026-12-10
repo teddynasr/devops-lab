@@ -1,0 +1,31 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: arc-github-auth
+  namespace: arc-runners
+spec:
+  refreshInterval: 1h
+
+  secretStoreRef:
+    name: vault-arc
+    kind: SecretStore
+
+  target:
+    name: arc-github-auth
+    creationPolicy: Owner
+
+  data:
+    - secretKey: github_app_id
+      remoteRef:
+        key: github-actions/arc
+        property: github_app_id
+
+    - secretKey: github_app_installation_id
+      remoteRef:
+        key: github-actions/arc
+        property: github_app_installation_id
+
+    - secretKey: github_app_private_key
+      remoteRef:
+        key: github-actions/arc
+        property: github_app_private_key

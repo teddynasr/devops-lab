@@ -16,6 +16,8 @@ inputs = {
     "prod",
     "vault",
     "external-secrets",
-    "headlamp"
+    "headlamp",
+    "arc-systems",
+    "arc-runners"
   ]
 }

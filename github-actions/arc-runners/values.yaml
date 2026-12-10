@@ -1,0 +1,4 @@
+githubConfigUrl: "https://github.com/teddynasr/devops-lab"
+githubConfigSecret: arc-github-auth
+
+maxRunners: 1
