@@ -1,0 +1,41 @@
+name: Online Boutique CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Helm chart
+    runs-on: devops-lab-runners
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint Helm chart
+        run: |
+          helm lint ./helm
+
+      - name: Validate DEV
+        run: |
+          helm template online-boutique ./helm \
+            --namespace dev \
+            -f ./helm/environments/dev/values.yaml
+
+      - name: Validate STAGING
+        run: |
+          helm template online-boutique ./helm \
+            --namespace staging \
+            -f ./helm/environments/staging/values.yaml
+
+      - name: Validate PROD
+        run: |
+          helm template online-boutique ./helm \
+            --namespace prod \
+            -f ./helm/environments/prod/values.yaml
