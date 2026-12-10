@@ -15,6 +15,7 @@ inputs = {
     "staging",
     "prod",
     "vault",
-    "external-secrets"
+    "external-secrets",
+    "headlamp"
   ]
 }

@@ -1,0 +1,22 @@
+# Prevent the chart from creating a ClusterRoleBinding.
+clusterRoleBinding:
+  create: false
+
+# Explicit container hardening.
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# Explicit resource allocation.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

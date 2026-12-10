@@ -20,5 +20,5 @@ inputs = {
   chart_version = "2.15.0"
   repository    = "https://charts.external-secrets.io"
 
-  values_files = ["${get_terragrunt_dir()}/values.yaml"]
+  values_files = ["${get_repo_root()}/hashicorp/external-secrets/values.yaml"]
 }
