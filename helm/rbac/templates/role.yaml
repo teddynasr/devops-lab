@@ -1,0 +1,13 @@
+{{- range .Values.roles }}
+{{- $role := . }}
+{{- range .namespaces }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $role.name }}
+  namespace: {{ . }}
+rules:
+  {{- toYaml $role.rules | nindent 2 }}
+---
+{{- end }}
+{{- end }}

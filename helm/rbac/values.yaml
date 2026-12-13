@@ -1,0 +1,37 @@
+roles:
+  - name: deployer
+    namespaces:
+      - dev
+      - staging
+      - prod
+    rules:
+      - apiGroups: ["", "apps"]
+        resources:
+          - secrets
+          - configmaps
+          - services
+          - persistentvolumeclaims
+          - pods
+          - replicasets
+          - deployments
+          - statefulsets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+
+roleBindings:
+  - name: deployer
+    role: deployer
+    namespaces:
+      - dev
+      - staging
+      - prod
+    subjects:
+      - kind: ServiceAccount
+        name: devops-lab-runners-gha-rs-no-permission
+        namespace: arc-runners

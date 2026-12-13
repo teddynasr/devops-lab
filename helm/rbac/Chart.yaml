@@ -1,0 +1,5 @@
+apiVersion: v2
+name: rbac
+description: Reusable Kubernetes RBAC resources managed by Helm
+type: application
+version: 0.1.1

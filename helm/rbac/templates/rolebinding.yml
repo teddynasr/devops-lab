@@ -1,0 +1,17 @@
+{{- range .Values.roleBindings }}
+{{- $binding := . }}
+{{- range .namespaces }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $binding.name }}
+  namespace: {{ . }}
+subjects:
+  {{- toYaml $binding.subjects | nindent 2 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $binding.role }}
+---
+{{- end }}
+{{- end }}
