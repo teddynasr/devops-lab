@@ -18,25 +18,25 @@ spec:
   data:
     - secretKey: username
       remoteRef:
-        key: prod/postgres
+        key: secret/prod/postgres
         property: username
 
     - secretKey: password
       remoteRef:
-        key: prod/postgres
+        key: secret/prod/postgres
         property: password
 
     - secretKey: database
       remoteRef:
-        key: prod/postgres
+        key: secret/prod/postgres
         property: database
 
     - secretKey: host
       remoteRef:
-        key: prod/postgres
+        key: secret/prod/postgres
         property: host
 
     - secretKey: port
       remoteRef:
-        key: prod/postgres
+        key: secret/prod/postgres
         property: port

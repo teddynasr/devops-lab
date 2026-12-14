@@ -65,26 +65,4 @@ flowchart LR
     STG -->|"Approval"| PROD["PROD"]
 ```
 
-**Principle:** Build once, promote the same immutable image through each environment.
-
-## Run Locally
-
-Start the application:
-
-```bash
-docker compose up -d
-```
-
-Open [http://localhost:8080](http://localhost:8080).
-
-Check running containers:
-
-```bash
-docker compose ps
-```
-
-Stop the application:
-
-```bash
-docker compose down
-```
+**Principle:** Validate the Helm chart and deploy Online Boutique sequentially to DEV, STAGING, and PROD through GitHub Actions.

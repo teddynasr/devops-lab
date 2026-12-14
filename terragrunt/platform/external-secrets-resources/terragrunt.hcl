@@ -22,5 +22,7 @@ inputs = {
     external-secret = "${get_repo_root()}/hashicorp/external-secrets/prod-postgres.yaml"
     arc-secret-store = "${get_repo_root()}/hashicorp/external-secrets/arc-secret-store.yaml"
     arc-github-auth = "${get_repo_root()}/hashicorp/external-secrets/arc-github-auth.yaml"
+    prod-service-account = "${get_repo_root()}/hashicorp/external-secrets/prod-service-account.yaml"
+    arc-service-account  = "${get_repo_root()}/hashicorp/external-secrets/arc-service-account.yaml"
   }
 }
