@@ -1,0 +1,26 @@
+name: ARC Sequential Runner Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  job-one:
+    name: First job
+    runs-on: devops-lab-runners
+    steps:
+      - name: Confirm first runner
+        run: |
+          echo "Hello from the first ARC runner!"
+          echo "Runner name: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
+
+  job-two:
+    name: Second job
+    needs: job-one
+    runs-on: devops-lab-runners
+    steps:
+      - name: Confirm second runner
+        run: |
+          echo "Hello from the second ARC runner!"
+          echo "Runner name: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
