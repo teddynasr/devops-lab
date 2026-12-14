@@ -23,80 +23,7 @@ flowchart TB
 
     A --> B --> C --> D
 ```
-
-### 2. Online Boutique application
-
-The Frontend communicates with the following application services:
-
-```mermaid
-flowchart TB
-    A["Frontend Deployment"]
-    B["Product Catalog Service<br/>:3550"]
-
-    A --> B
-```
-
-```mermaid
-flowchart TB
-    A["Frontend Deployment"]
-    B["Currency Service<br/>:7000"]
-
-    A --> B
-```
-
-```mermaid
-flowchart TB
-    A["Frontend Deployment"]
-    B["Cart Service<br/>:7070"]
-    C[("Redis Cart<br/>:6379")]
-
-    A --> B --> C
-```
-
-```mermaid
-flowchart TB
-    A["Frontend Deployment"]
-    B["Recommendation Service<br/>:8080"]
-    C["Product Catalog Service<br/>:3550"]
-
-    A --> B --> C
-```
-
-```mermaid
-flowchart TB
-    A["Frontend Deployment"]
-    B["Shipping Service<br/>:50051"]
-
-    A --> B
-```
-
-```mermaid
-flowchart TB
-    A["Frontend Deployment"]
-    B["Checkout Service<br/>:5050"]
-
-    A --> B
-```
-
-The Checkout Service is configured to communicate with:
-
-- Product Catalog Service (`:3550`)
-- Shipping Service (`:50051`)
-- Currency Service (`:7000`)
-- Cart Service (`:7070`)
-- Payment Service (`:50051`)
-- Email Service (`:8080`)
-
-The Frontend also communicates with the Ad Service (`:9555`).
-
-**Additional workloads:**
-
-- **Load Generator** — generates application traffic against the Frontend. Its replica count is environment-dependent and is set to zero in PROD.
-- **PostgreSQL** — deployed as a StatefulSet with persistent storage. The current Helm chart does not establish an application-service connection to this database.
-
-The Frontend configuration also references a Shopping Assistant endpoint, but the current Helm chart does not define a corresponding Deployment or Service.
-
-### 3. CI/CD deployment pipeline
+### 2. CI/CD deployment pipeline
 
 The `.github/workflows/deploy.yml` workflow runs on pushes to `main` and can also be started manually.
 
@@ -122,7 +49,7 @@ The deployment stages are sequential:
 
 The workflow uses `--wait`, `--atomic`, and a five-minute Helm timeout for each environment deployment.
 
-### 4. GitHub Actions Runner Controller
+### 3. GitHub Actions Runner Controller
 
 GitHub Actions jobs target the runner scale set label `devops-lab-runners`.
 
@@ -171,7 +98,7 @@ flowchart TB
 
 The dedicated RBAC Helm release creates namespace-scoped Roles and RoleBindings in `dev`, `staging`, and `prod`. These grant the runner ServiceAccount the permissions required for Helm-managed application resources.
 
-### 5. Secrets management
+### 4. Secrets management
 
 HashiCorp Vault stores secrets. External Secrets Operator (ESO) retrieves them from Vault and synchronizes them into Kubernetes Secrets.
 
@@ -205,7 +132,7 @@ External Secrets Operator runs in the `external-secrets` namespace and reconcile
 
 The two integrations use separate Kubernetes ServiceAccounts and Vault Kubernetes-auth roles. This keeps the identities used for PostgreSQL and ARC credentials separate.
 
-### 6. Cluster management
+### 5. Cluster management
 
 Headlamp provides a web interface for Kubernetes cluster visibility and management.
 
@@ -221,7 +148,7 @@ flowchart TB
 
 Headlamp is deployed through its Helm chart. Its configuration includes explicit container security settings, dropped Linux capabilities, a read-only root filesystem, a RuntimeDefault seccomp profile, and CPU/memory requests and limits.
 
-### 7. Infrastructure as Code
+### 6. Infrastructure as Code
 
 Terragrunt organizes infrastructure provisioning into independent units. Each unit uses Terraform modules to manage resources through the Kubernetes and Helm providers.
 
@@ -266,7 +193,7 @@ flowchart TB
 
 These are provisioning workflows, not runtime application flows. Terragrunt and Terraform run locally and manage the resources in the K3d cluster.
 
-### 8. Kubernetes cluster namespaces
+### 7. Kubernetes cluster namespaces
 
 The lab uses eight Kubernetes namespaces:
 
